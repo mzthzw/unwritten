@@ -2,7 +2,7 @@
 
 Reads an organisation's past decisions, writes down the rules people actually follow, and tests them on decisions it has never seen. Then it compares each rule with the official rule book.
 
-![Fifteen rules found in California health insurance appeals](docs/rules.png)
+![Decision map: 8,062 rulings drawn as lines from the kind of condition, through the strongest rule that applies, to the result](docs/map.png)
 
 The supplied project is California's published Independent Medical Reviews, 2001 to 2026: 42,692 rulings by outside doctors on treatment a health insurer refused.
 
@@ -26,19 +26,23 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 
 ## What it does
 
-- **Rules.** Every rule as a timeline of the decisions it covers. Black followed it, red did not. Drag across a timeline to select a period.
+- **Decision map.** Every decision as one line, from the kind of case, through the strongest rule that applies, to the result. Pick a rule, a kind of case or a period and everything else follows.
+- **Rules.** Each rule with how often it was followed when it was found, in the next period and on the held-back decisions, year by year, and where it breaks.
+- **Decisions.** Search and filter every past decision, and read any of them beside the rules it followed or broke.
 - **Rule book.** The official text with each rule beside the passage it bears on: in the rule book, partly, contradicted, or not there at all. Quotes are checked word for word against the text.
-- **Pairs.** Near-identical cases with opposite results, with the differing words marked.
+- **Similar pairs.** Near-identical cases with opposite results, with the differing words marked.
 - **Changes.** Type a policy change in plain English. It becomes exact conditions, is applied to past decisions, and shows which results would have been different. It can then draft the clause and have a second reader apply only that clause to real cases.
 - **Exceptions.** For a rule people sometimes break, looks for what the exceptions share, and tests each reason on cases it was not picked from.
 - **Check a case, check a file.** The usual result for a new case, or for a whole file, with the rules each line breaks.
-- **Reviews, log, report.** Keep, adopt or stop each rule, with an owner and a note.
+- **Reviews, log, report.** Keep, adopt or stop each rule, with an owner and a note. The report prints or saves as a PDF.
 
-![A drafted clause for a policy change, the cases where a second reader disagreed, and the parts of the rule book it conflicts with](docs/change.png)
+![A policy change tried on 800 rulings: 325 would be for the insurer instead of for the patient](docs/change.png)
 
-| Similar cases, opposite results | How often the rules were right |
+| Fifteen rules and how each held up | One rule: its logic, its years, where it breaks |
 |---|---|
-| ![Two near-identical rulings side by side with the differing words underlined in red](docs/pairs.png) | ![76% of held-back rulings called correctly, with the wrong ones marked in red](docs/accuracy.png) |
+| ![Table of fifteen rules with their results on old, next and held-back rulings](docs/rules.png) | ![Rule 2 with its conditions, a chart by year and the rulings it covers](docs/rule.png) |
+| **Similar cases, opposite results** | **How often the rules were right** |
+| ![Two near-identical rulings side by side with the differing words marked](docs/pairs.png) | ![76% of held-back rulings called correctly, compared with other methods](docs/accuracy.png) |
 
 New projects need a CSV with one decision per line: a result, a date and what was known. At least 300 lines.
 
@@ -87,6 +91,6 @@ The program runs on your computer and keeps projects in `runs/`. When a model is
 ## Credits
 
 - Rulings: California Department of Managed Health Care, [Independent Medical Review determinations](https://data.chhs.ca.gov/dataset/b79b3447-4c10-4ae6-84e2-1076f83bb24e), CC BY. The wording of some categories was shortened.
-- Typefaces: Archivo and Source Serif 4, SIL Open Font License.
+- Typefaces: Source Sans 3 and Source Serif 4, SIL Open Font License.
 - The example company, its claims and its policy are invented.
 - Related work: Trace2Policy (arXiv 2606.10457) also draws policies out of recorded decisions.

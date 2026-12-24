@@ -1,0 +1,140 @@
+/* Tables, lists and the small parts that pages are made of. */
+.part { padding: 12px 16px 14px; }
+.part + .part { border-top: 1px solid var(--line); }
+.part > header { display: flex; align-items: center; gap: 12px; min-height: 26px; margin-bottom: 6px; }
+.part > header .tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.part p + p, .part p + table, .part table + p, .part .quote + p { margin-top: 8px; }
+.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.inline input, .inline .choose { min-height: 26px; padding: 2px 8px; font-size: 13px; width: 180px; }
+.inline .choose { padding-right: 26px; }
+.barline { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 12px 6px 16px; min-height: 40px; border-bottom: 1px solid var(--line); }
+.key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 13px; line-height: 18px; margin-left: auto; }
+.chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.quote { font: 400 14px/21px var(--serif); border-left: 2px solid var(--edge); padding-left: 12px; margin-top: 8px; }
+.sentence { font-weight: 600; font-size: 14px; line-height: 20px; color: var(--ink); }
+.rule-title { width: fit-content; max-width: 100%; }
+.head .rule-title { position: relative; z-index: 6; }
+.swap > .sentence { padding: 12px 16px; border-bottom: 1px solid var(--line); width: auto; }
+
+.gridbox { container: grid / inline-size; --row: 30px; }
+.gridbox:has(> .tall) { height: 100%; }
+.scroll.tall { height: 100%; overflow: auto; overflow-anchor: none; contain: strict; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; line-height: 18px; }
+th { text-align: left; }
+th.r, td.r { text-align: right; }
+.grid { table-layout: fixed; }
+.grid thead th { position: sticky; top: 0; z-index: 2; height: 30px; padding: 0 8px; background: var(--tint); border-bottom: 1px solid var(--edge); font-size: 13px; line-height: 16px; white-space: nowrap; }
+.grid thead button { position: relative; display: inline-flex; align-items: center; max-width: 100%; height: 100%; font-weight: 600; }
+.grid thead .r button { text-align: right; }
+.grid thead button > span { overflow: hidden; text-overflow: ellipsis; }
+/* The arrow stands in the gap between two columns, so a heading has the whole width of its own. */
+.grid thead button .ic { position: absolute; left: 100%; top: 50%; margin-top: -7px; opacity: 0; width: 14px; height: 14px; transition: opacity var(--quick) var(--out), transform var(--panel) var(--in-out); }
+.grid thead button:hover .ic { opacity: .5; }
+.grid thead .r button .ic { left: auto; right: 100%; }
+.grid thead [aria-sort] .ic { opacity: 1; }
+.grid thead [aria-sort="ascending"] .ic { transform: rotate(180deg); }
+.grid td, .grid.still tbody th { height: var(--row); padding: 0 8px; border-bottom: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; vertical-align: middle; }
+.grid th:first-child, .grid td:first-child, .grid.still tbody th:first-child { padding-left: 16px; }
+.grid tbody tr[data-k] { cursor: pointer; }
+.grid tbody tr[data-k]:hover td { background: var(--tint); }
+.grid tbody tr.on td { background: var(--chosen); }
+.grid tbody tr.on td:first-child { box-shadow: inset 2px 0 0 var(--mark); }
+.grid td .link { text-decoration-color: transparent; max-width: 100%; }
+.grid td .link:hover, .grid tr.on .link { text-decoration-color: currentColor; }
+.grid td :focus-visible, .grid th :focus-visible { outline-offset: -2px; box-shadow: none; }
+.grid tr:has(:focus-visible) td { background: var(--chosen); }
+.grid .gap td { padding: 0; border: 0; cursor: default; height: auto; }
+.grid .empty { padding: 16px !important; color: var(--soft); white-space: normal; }
+.grid .st { vertical-align: middle; }
+.grid.still { table-layout: auto; }
+.grid caption { text-align: left; font-size: 14px; line-height: 20px; font-weight: 600; padding: 14px 16px 6px; }
+.pager { display: flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: 13px; }
+.phonesort { display: none; }
+@container grid (max-width: 999px) { .less1 { display: none; } }
+@container grid (max-width: 799px) { .less2 { display: none; } }
+@container grid (max-width: 659px) { .less3 { display: none; } }
+@container grid (max-width: 559px) { .less4 { display: none; } }
+@container grid (max-width: 1229px) { .rg0 { display: none; } }
+@container grid (max-width: 1074px) { .rg1 { display: none; } }
+@container grid (max-width: 996px) { .rg2 { display: none; } }
+@container grid (max-width: 890px) { .rg3 { display: none; } }
+@container grid (max-width: 796px) { .rg4 { display: none; } }
+@container grid (max-width: 734px) { .rg5 { display: none; } }
+/* Narrow: every row is two lines. */
+@container grid (max-width: 479px) {
+  .grid:not(.still) { --row: 56px; display: block; }
+  .grid:not(.still) thead { display: none; }
+  .grid:not(.still) tbody { display: block; }
+  .phonesort { display: block; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .phonesort label { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .grid:not(.still) tr[data-k] { display: grid; grid-template: "a b" 28px "c d" 27px / minmax(0, 1fr) auto; height: 56px; border-bottom: 1px solid var(--line); }
+  .grid:not(.still) tr.gap { display: block; }
+  .grid:not(.still) tr[data-k] td { display: block; height: auto; border: 0; padding: 4px 12px 0; }
+  /* Every part of a row is one 18px line in the same place, so the words stand on one baseline. The whole row is the target. */
+  .grid:not(.still) tr[data-k] td > .link { display: inline; min-height: 0; line-height: 18px; }
+  .grid:not(.still) tr[data-k] td > .st { display: flex; vertical-align: top; line-height: 18px; }
+  .grid:not(.still) tr[data-k] td.ph-b > .st, .grid:not(.still) tr[data-k] td.ph-d > .st { justify-content: flex-end; }
+  .grid:not(.still) tr[data-k] td.ph-x { display: none; }
+  .grid:not(.still) td.ph-a { grid-area: a; } .grid:not(.still) td.ph-b { grid-area: b; } .grid:not(.still) td.ph-c { grid-area: c; } .grid:not(.still) td.ph-d { grid-area: d; }
+  .grid:not(.still) td.ph-c, .grid:not(.still) td.ph-d { color: var(--soft); }
+}
+
+.mini { font-size: 13px; }
+.mini th, .mini td { padding: 3px 8px 3px 0; font-weight: 400; vertical-align: top; }
+.mini thead th { font-weight: 400; color: var(--soft); border-bottom: 1px solid var(--line); }
+.mini td.r, .mini th.r { padding: 3px 0 3px 12px; white-space: nowrap; }
+.mini .sum th, .mini .sum td { border-top: 1px solid var(--line); font-weight: 600; }
+.sbar { display: block; position: relative; height: 6px; background: var(--deep); min-width: 40px; }
+.sbar > i { position: absolute; inset: 0; transform-origin: 0 0; background: var(--ink); }
+.sbar.one > i { background: var(--one); } .sbar.two > i { background: var(--two); } .sbar.bad > i { background: var(--bad); }
+.sbar > b { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 0 1px #fff; }
+/* A list with its own scroll: a line at its foot shows where it ends, and only whole rows show. */
+.own { max-height: 121px; overflow: auto; border-bottom: 1px solid var(--edge); scroll-snap-type: y proximity; scroll-padding-top: 25px; }
+.own thead th { position: sticky; top: 0; background: #fff; z-index: 1; }
+.own tbody tr { scroll-snap-align: start; }
+.breaks { table-layout: fixed; }
+.breaks th:nth-child(2) { width: 74px; } .breaks th:nth-child(3) { width: 74px; } .breaks th:nth-child(4) { width: 34%; }
+.breaks td:last-child { padding: 9px 0 3px 12px; }
+.breaks tbody th { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.props > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; padding: 4px 0; font-size: 13px; line-height: 18px; }
+.props > div + div { border-top: 1px solid var(--line); }
+.props dt { color: var(--soft); }
+.props.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+.props.two > div { grid-template-columns: 104px minmax(0, 1fr); border-top: 0; border-bottom: 1px solid var(--line); }
+.rows > li { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; font-size: 13px; line-height: 18px; }
+.rows > li + li { border-top: 1px solid var(--line); }
+.rows > li > a, .rows > li > span:not(.no):not(.st):not(.hint):not(.res) { flex: 1; min-width: 0; }
+.rows .no { width: 18px; color: var(--soft); text-align: right; flex: none; }
+.rows .st { margin-left: auto; flex: none; align-self: center; }
+.rows .near-w { flex: 1; }
+.near .hint { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.unseen { visibility: hidden; }
+.nil { color: var(--soft); }
+.more { margin-top: 8px; font-size: 13px; }
+.more summary { cursor: pointer; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 2px; }
+
+.case { padding: 12px 16px 24px; }
+.case h3 { margin: 18px 0 4px; }
+.prose { font: 400 15px/24px var(--serif); max-width: 74ch; }
+.prose h4 { font: 600 13px/18px var(--sans); margin: 14px 0 2px; }
+.prose p { overflow-wrap: anywhere; }
+
+/* How often a rule was followed: found, since, held back, on one axis. */
+.forest { position: absolute; inset: 0 14px; display: block; }
+.forest > i { position: absolute; top: 50%; }
+.forest .base { top: 0; bottom: 0; border-left: 1px dashed var(--edge); }
+.forest .ci { height: 6px; margin-top: -3px; background: #b9c1c1; }
+.forest .ci.cut { border-left: 2px solid var(--ink); }
+.forest .f1 { width: 2px; height: 14px; margin: -7px 0 0 -1px; background: var(--ink); }
+.forest .f2 { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border: 1.5px solid var(--ink); border-radius: 50%; background: #fff; }
+.forest .f3 { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1px #fff; }
+.forest.axis { inset: auto 14px 0; height: 15px; font-size: 12px; line-height: 14px; font-weight: 400; color: var(--soft); }
+.forest.axis > span { position: absolute; transform: translateX(-50%); }
+.k.f1::before { width: 2px; height: 12px; border-radius: 0; background: var(--ink); }
+.k.f2::before { width: 9px; height: 9px; background: #fff; border: 1.5px solid var(--ink); }
+.k.f3::before { width: 9px; height: 9px; background: var(--ink); box-shadow: -5px 0 0 -2px #b9c1c1, 5px 0 0 -2px #b9c1c1; margin: 0 4px; }
+.k.base::before { width: 0; height: 12px; border-left: 1px dashed var(--ink); background: none; border-radius: 0; }
+.oneplot { position: relative; height: 46px; margin: 2px 0 8px; }
+.oneplot .forest:not(.axis) { inset: 0 8px 18px; }
+.oneplot .axis { inset: auto 8px 0; border-top: 1px solid var(--line); }

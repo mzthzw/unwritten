@@ -3,20 +3,51 @@ export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const main = $("#main");
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-export const num = (n) => Number(n).toLocaleString("en-GB");
-export const pc = (x) => (x == null ? "none" : `${Math.round(x * 100)}%`);
+const figures = new Intl.NumberFormat("en-GB");
+export const num = (n) => figures.format(n);
+export const pc = (x) => (x == null || Number.isNaN(x) ? "none" : `${Math.round(x * 100)}%`);
+export const pc1 = (x) => `${(x * 100).toFixed(1)}%`;
 export const say = (t) => ($("#live").textContent = t);
-export const cap = (s) => s[0].toUpperCase() + s.slice(1);
+export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : "");
 export const day = (s) => {
   if (!s || s.length < 8) return s || "";
   return new Date(s.length > 10 ? s : `${s}T12:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 };
 export const many = (n, one, more = `${one}s`) => `${num(n)} ${n === 1 ? one : more}`;
+export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const phone = () => matchMedia("(max-width: 820px)").matches;
 
-/** The live readout at the right of the status line. */
-export const read = (t) => ($("#read").textContent = t);
-/** A section inside a pane. */
-export const panel = (title, body, { id = "", tools = "", flush = false, cls = "" } = {}) => `<section class="panel ${cls}" ${id ? `id="${id}"` : ""}><header><h3>${title}</h3><div class="tools">${tools}</div></header><div class="${flush ? "flush" : "in"}">${body}</div></section>`;
+/** What the browser remembers between visits. Nothing breaks when it does not allow it. */
+export const kept = {
+  get(key, or) {
+    try {
+      return JSON.parse(localStorage.getItem(`unwritten:next:${key}`)) ?? or;
+    } catch {
+      return or;
+    }
+  },
+  set(key, v) {
+    try {
+      localStorage.setItem(`unwritten:next:${key}`, JSON.stringify(v));
+    } catch {
+      // Private windows may refuse.
+    }
+  },
+};
+
+/** The top of every page: its only h1, one line of facts, actions at the right, and a row of tabs when it has parts. */
+export const page = ({ title, facts = "", tools = "", tabs = null, body, cls = "" }) =>
+  // On a phone only the first sentence of the facts is shown; the rest is on the page itself.
+  `<header class="head"><div class="headrow"><div class="ttl"><h1 tabindex="-1">${title}</h1>${facts ? `<p class="facts">${facts.includes("<") ? facts : facts.replace(/^(.+?\.) (.+)$/, "$1<span> $2</span>")}</p>` : ""}</div><div class="tools">${tools}</div></div>${
+    tabs ? `<nav class="tabs" aria-label="In this section">${tabs.map(([href, label, on, n]) => `<a href="${href}" ${on ? 'aria-current="page"' : ""}>${label}${n === undefined ? "" : ` <span class="n">${n}</span>`}</a>`).join("")}</nav>` : ""
+  }</header><div class="work ${cls}">${body}</div>`;
+
+/** A titled part of a pane. */
+export const part = (title, body, { id = "", tools = "", flush = false, cls = "", h = 2 } = {}) =>
+  `<section class="part ${cls}" ${id ? `id="${id}"` : ""}><header><h${h}>${title}</h${h}>${tools ? `<div class="tools">${tools}</div>` : ""}</header><div class="${flush ? "flush" : "in"}">${body}</div></section>`;
+/** Pairs of a name and a value. */
+export const facts = (rows) => `<dl class="props">${rows.filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+
 /** A button that asks once more before doing something that cannot be undone. */
 export function twice(b, work) {
   const label = b.textContent;
@@ -45,22 +76,6 @@ export async function api(path, body) {
   return j;
 }
 
-const DOING = { start: "Starting", understand: "Working out the conditions", read: "Reading cases, results hidden", replay: "Applying it to past decisions", draft: "Writing the clause", apply: "Second reader applying the clause", suggest: "Comparing exceptions with similar cases", test: "Testing each reason", split: "Starting" };
-/** Start a background job and wait for it, showing its progress in `el`. Resolves with the job's result. */
-export async function job(path, body, el) {
-  const { id } = await api(path, body);
-  for (let gap = 300; ; gap = Math.min(1200, gap + 100)) {
-    const j = await api(`/api/job/${id}`);
-    if (j.stage === "failed") throw new Error(j.error);
-    if (j.stage === "done") {
-      el.textContent = "";
-      return j.result;
-    }
-    el.textContent = `${DOING[j.stage] || "Working"}${j.at ? `, ${Math.round(j.at * 100)}%` : ""}`;
-    await new Promise((ok) => setTimeout(ok, gap));
-  }
-}
-
 /** Run an action from a button: disable it while working and show any problem next to it. */
 export async function act(button, status, work) {
   button.disabled = true;
@@ -72,6 +87,24 @@ export async function act(button, status, work) {
     status.textContent = e.message;
   }
   if (button.isConnected) button.disabled = false;
+}
+
+/** A list of errors above a form, each linked to its field. */
+export function problems(box, list) {
+  box.innerHTML = list.length
+    ? `<div class="problems" tabindex="-1" role="alert"><p>${list.length === 1 ? "One thing to correct" : `${list.length} things to correct`}</p><ul>${list.map(([text, id]) => `<li>${id ? `<a href="#${id}" data-to="${id}">${esc(text)}</a>` : esc(text)}</li>`).join("")}</ul></div>`
+    : "";
+  $$("[aria-invalid]").forEach((x) => x.removeAttribute("aria-invalid"));
+  if (!list.length) return;
+  list.forEach(([, id]) => id && document.getElementById(id)?.setAttribute("aria-invalid", "true"));
+  $$("[data-to]", box).forEach(
+    (a) =>
+      (a.onclick = (e) => {
+        e.preventDefault();
+        document.getElementById(a.dataset.to)?.focus();
+      }),
+  );
+  $(".problems", box).focus();
 }
 
 export function save(name, text, type) {

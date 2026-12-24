@@ -1,0 +1,49 @@
+/* The rule book. */
+.outline { padding: 4px 0 16px; }
+.outline .sec { padding: 10px 16px 3px; font-size: 13px; line-height: 18px; font-weight: 600; }
+.outline a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; padding: 4px 12px 4px 16px; font-size: 13px; line-height: 18px; text-decoration: none; }
+.outline .d2 { grid-template-columns: 58px minmax(0, 1fr) auto; } .outline .d3, .outline .d4 { grid-template-columns: 78px minmax(0, 1fr) auto; }
+.outline .no, .outline .at { color: var(--soft); }
+.outline .at { max-width: 84px; text-align: right; color: var(--ink); }
+.outline .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.outline a:hover { background: var(--tint); }
+.outline a.on { background: var(--chosen); box-shadow: inset 2px 0 0 var(--mark); }
+.outline a:focus-visible { outline-offset: -2px; }
+.book { padding: 14px 24px 40px 0; }
+.para { display: grid; grid-template-columns: 92px minmax(0, 74ch); gap: 0 16px; padding: 5px 0; font: 400 15px/24px var(--serif); }
+.para > p { overflow-wrap: anywhere; text-indent: -2.1em; padding-left: 2.1em; }
+.para.d0 > p { text-indent: 0; padding-left: 0; }
+.para.d2 > p { margin-left: 1.6em; } .para.d3 > p { margin-left: 3.2em; } .para.d4 > p { margin-left: 4.8em; }
+.para .no { color: var(--soft); }
+.para.on { background: var(--chosen); box-shadow: inset 2px 0 0 var(--mark); }
+.mg { display: flex; flex-wrap: wrap; justify-content: flex-end; align-content: flex-start; gap: 3px; padding-top: 2px; }
+.mg button { min-width: 24px; height: 20px; padding: 0 4px; border: 1px solid var(--edge); border-radius: 2px; background: #fff; font: 600 12px/18px var(--sans); font-variant-numeric: tabular-nums lining-nums; text-align: center; }
+.mg button:hover { background: var(--deep); }
+.mg button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.book mark { background: none; color: inherit; box-shadow: none; border-bottom: 1px solid var(--edge); padding: 1px 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color var(--quick) var(--out); }
+.book mark.bad { border-bottom-color: var(--bad); }
+.book mark.on { background: #d5dfda; border-bottom: 2px solid var(--mark); }
+#groups h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+#groups h3 .st > span { font-weight: 600; color: var(--ink); }
+.rr { margin: 0 -16px; padding: 6px 16px 8px; font-size: 13px; line-height: 18px; }
+.rr + .rr { border-top: 1px solid var(--line); }
+.rr button { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; text-align: left; width: 100%; font-weight: 600; line-height: 18px; white-space: normal; }
+.rr .no { color: var(--soft); font-weight: 400; text-align: right; }
+.rr button:hover span + span { text-decoration: underline; }
+.rr p { padding-left: 26px; margin-top: 2px; }
+.rr.on { background: var(--chosen); box-shadow: inset 2px 0 0 var(--mark); }
+@media (max-width: 820px) {
+  .split[data-show] .pane, .split[data-show] .sash { display: none; }
+  .split[data-show="rules"] #lawrules, .split[data-show="text"] #law, .split[data-show="outline"] #outline { display: flex; }
+  .outline a { min-height: 40px; align-items: center; }
+  .book { padding: 8px 12px 32px; }
+  .para { grid-template-columns: minmax(0, 1fr); padding: 6px 0; }
+  .para.d2 > p { margin-left: .8em; } .para.d3 > p { margin-left: 1.6em; } .para.d4 > p { margin-left: 2.4em; }
+  .mg { justify-content: flex-start; gap: 8px; } .mg:empty { display: none; }
+  .mg button { min-width: 40px; height: 40px; font-size: 14px; }
+  /* The spacing is that of the wide screen. What can be tapped reaches past the words. */
+  .rr .no { text-align: left; }
+  .rr button, .rr .hint a { position: relative; }
+  .rr button::after { content: ""; position: absolute; inset: -6px 0 -16px; }
+  .rr .hint a::after { content: ""; position: absolute; inset: -11px -12px; }
+}

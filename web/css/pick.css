@@ -1,0 +1,28 @@
+/* The drop-down: a field when closed, one list for the whole page when open, a sheet from below on a phone. */
+.choose { display: inline-flex; align-items: center; line-height: 20px; font-weight: 400; }
+.choose > span { flex: 1; min-width: 0; min-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+label.f > .choose { display: flex; }
+.choose[aria-expanded="true"] { border-color: var(--ink); }
+.pickscrim { position: fixed; inset: 0; z-index: 49; background: rgb(18 24 27 / .4); touch-action: none; }
+.picklist { position: fixed; z-index: 50; display: flex; flex-direction: column; contain: layout style; color: var(--ink); background: #fff; border: 1px solid var(--edge); border-radius: 2px; box-shadow: 0 6px 20px rgb(18 24 27 / .18); font-size: 13px; line-height: 18px; }
+.picktop, .picklist:not(.pickmany) .pickq { display: none; }
+.pickq { flex: none; padding: 6px; border-bottom: 1px solid var(--line); }
+.pickq input { min-height: 28px; padding: 3px 8px; font-size: 13px; }
+.pickq input:focus-visible { outline-offset: -1px; box-shadow: none; }
+#pickopts { position: relative; flex: 1; min-height: 0; padding: 4px 0; overflow: auto; overscroll-behavior: contain; }
+#pickopts:focus-visible { outline: none; box-shadow: none; }
+#pickopts li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; column-gap: 8px; min-height: 28px; padding: 5px 12px 5px 10px; cursor: default; }
+#pickopts li > i { padding-top: 3px; } #pickopts .mk path { stroke: var(--ink); }
+#pickopts li > span { overflow-wrap: anywhere; }
+#pickopts li > .hint { max-width: 180px; padding-left: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums lining-nums; }
+#pickopts li[aria-selected="true"] > i + span { font-weight: 600; }
+#pickopts li.on { background: var(--chosen); box-shadow: inset 2px 0 0 var(--mark); }
+.picklist > .hint { padding: 0 12px 12px 30px; }
+.picklist.pickphone { left: 0; right: 0; bottom: var(--kb, 0px); max-height: min(70vh, calc(100vh - var(--kb, 0px) - 56px)); border-width: 1px 0 0; border-radius: 0; box-shadow: 0 -6px 20px rgb(18 24 27 / .18); font-size: 16px; line-height: 22px; }
+.pickphone.pickmany { height: 70vh; }
+.pickphone .picktop { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 2px 4px 2px 16px; border-bottom: 1px solid var(--line); touch-action: none; }
+.pickphone .picktop .iconly { flex: none; width: 44px; height: 44px; }
+.pickphone .pickq { padding: 8px 12px; } .pickphone .pickq input { min-height: 44px; font-size: 16px; }
+.pickphone #pickopts li { min-height: 44px; padding: 11px 16px; } .pickphone #pickopts li > i { padding-top: 5px; }
+@media print { .picklist, .pickscrim { display: none; } }
+@media (max-width: 820px) { #main .choose { min-height: 40px; } }

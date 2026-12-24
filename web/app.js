@@ -1,174 +1,114 @@
 // Pages and addresses. #/ lists projects, #/new makes one, #/p/<project>/<page> opens one.
-import { $, $$, esc, main, num, pc } from "./lib.js";
-import { P, at, day2, mark, open, projects } from "./store.js";
-import { openCase, shutCase } from "./case.js";
-import { pane } from "./panes.js";
-import { forget } from "./press.js";
-import { list } from "./views/projects.js";
-import { create } from "./views/new.js";
-import { rules } from "./views/rules.js";
-import { rulebook } from "./views/rulebook.js";
-import { changes } from "./views/changes.js";
-import { check } from "./views/check.js";
-import { files } from "./views/files.js";
-import { pairs } from "./views/pairs.js";
-import { accuracy } from "./views/accuracy.js";
-import { report } from "./views/report.js";
-import { activity, settings } from "./views/records.js";
+import { $, esc, main, page as layout, say } from "./lib.js";
+import { P, open, projects } from "./store.js";
+import { shutCase } from "./reader.js";
+import { resume } from "./jobs.js";
+import { SECTION, shell } from "./frame.js";
+import { frame, once, paint } from "./motion.js";
 
-const MODES = [["", "Rules"], ["rulebook", "Rule book"], ["pairs", "Pairs"], ["changes", "Changes"], ["check", "Check a case"], ["files", "Check a file"], ["accuracy", "Accuracy"], ["report", "Report"], ["activity", "Log"], ["settings", "Settings"]];
-const PAGES = { "": rules, rules, rule: rules, decisions: rules, pairs, rulebook, changes, change: changes, check, files, accuracy, report, activity, settings };
-const PARENT = { rules: "", rule: "", decisions: "", change: "changes" };
-const page = {};
-let turn = 0;
+const view = (file, name) => async (...args) => (await import(`./views/${file}.js`))[name](...args);
+const PAGES = {
+  "": view("map", "map"), map: view("map", "map"), rules: view("rules", "rules"), rule: view("rule", "rule"),
+  decisions: view("decisions", "decisions"), pairs: view("pairs", "pairs"), rulebook: view("rulebook", "rulebook"),
+  changes: view("changes", "changes"), change: view("change", "change"), check: view("check", "check"), checks: view("check", "check"), files: view("files", "files"),
+  accuracy: view("testing", "testing"), testing: view("testing", "testing"), report: view("report", "report"), records: view("report", "report"),
+  activity: view("records", "activity"), exports: view("records", "exports"), settings: view("settings", "settings"),
+};
+let current = {}, turn = 0, visited = false;
+class Stale extends Error {}
+/** What a view is given: `show` puts its page up in place of the old one, in one step. */
+const visit = (mine) => {
+  const parts = [];
+  const page = {
+    async show(draw) {
+      if (mine !== turn) throw new Stale();
+      // Closing the old page and building the new one are two pieces of work, with a frame between them.
+      current.clean?.();
+      current = page;
+      shutCase();
+      P.words = "";
+      await frame();
+      if (mine !== turn) throw new Stale();
+      paint(draw);
+      while (parts.length) {
+        await frame();
+        if (mine !== turn) throw new Stale();
+        parts.shift()();
+      }
+    },
+    /** Charts, long tables and panels are built after the page is up, one in each frame. Their room is kept for them. */
+    later: (work) => parts.push(work),
+  };
+  return page;
+};
 
-/** The line above and the line below every page. `tab` is null when no project is open. */
-function shell(tab) {
-  const bare = tab === null;
-  $("#modes").hidden = $("#find").hidden = $("#proj").hidden = $("#menu").hidden = bare;
-  $("#top").hidden = !bare;
-  shut();
-  const here = location.hash.split("/").slice(0, 2).join("/") || "#/";
-  $$("#top a").forEach((a) => (a.getAttribute("href") === here ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-  const model = P.model ? "Language model connected" : "No language model";
-  if (bare) return void ($("#facts").textContent = model);
-  const B = P.book;
-  const open = B.rules.filter((r) => !mark(r).decision).length;
-  $("#pick").innerHTML = P.list.map((p) => `<option value="${p.id}" ${p.id === P.id ? "selected" : ""}>${esc(p.title)}</option>`).join("");
-  $("#modes").innerHTML = MODES.map(([k, label]) => `<a href="${k ? at(k) : at()}" ${k === tab ? 'aria-current="page"' : ""}>${label}</a>`).join("");
-  $("#facts").innerHTML = [`${num(B.cases.length)} ${esc(B.units)}, ${esc(day2(B.seal.from))} to ${esc(day2(B.seal.to))}`, `${pc(B.exam.rules.right)} of ${num(B.exam.n)} held back called correctly`, `${open} of ${B.rules.length} rules to review`, model].map((x) => `<span>${x}</span>`).join("");
-}
-function shut() {
-  $("#modes").classList.remove("open");
-  $("#menu").setAttribute("aria-expanded", false);
-}
-function message(title, text) {
-  main.innerHTML = pane(title, `<div class="in"><p>${esc(text)}</p><div class="turn"><a class="button" href="#/">Projects</a></div></div>`, { h: 1 });
-}
-
+const message = (page, title, text, links = [["#/", "Projects"]]) => page.show(() => {
+  page.title = title;
+  main.innerHTML = layout({ title, body: `<div class="blank"><p>${esc(text)}</p><div class="turn">${links.map(([href, label], i) => `<a class="button ${i ? "second" : ""}" href="${href}">${label}</a>`).join("")}</div></div>` });
+});
 async function route() {
-  const mine = ++turn;
-  page.clean?.();
-  page.clean = page.redo = page.title = null;
-  shutCase();
+  const mine = ++turn, page = visit(mine);
   let stay = false;
   const [path, query = ""] = location.hash.replace(/^#\/?/, "").split(/\?(.*)/s);
-  const [area = "", id, name = "", part] = path.split("/");
-  $("#read").textContent = "";
+  const [area = "", id, name = "", part, sub] = path.split("/");
+  main.setAttribute("aria-busy", true);
   try {
     if (area === "" || area === "new") {
-      forget();
-      if (!P.list.length) await projects();
+      if (!P.list.length || !area) await projects();
+      if (mine !== turn) return;
       shell(null);
-      await (area ? create(id, page) : list());
-      if (mine === turn) shell(null);
-    } else if (area === "p" && name in PAGES) {
-      if (P.id !== id || !P.book) main.innerHTML = `<p class="wait">Loading</p>`;
+      stay = (area ? await view("new", "create")(id, page) : await view("projects", "list")(page)) === "stay";
+    } else if (area === "p" && Object.hasOwn(PAGES, name)) {
+      // The marker moves at once when the project is already open.
+      if (P.id === id && P.book) shell(name);
       if (!P.list.some((p) => p.id === id)) await projects();
       await open(id);
       if (mine !== turn) return;
-      shell(PARENT[name] ?? name);
-      if (PAGES[name] !== rules) forget();
-      const did = await PAGES[name](name, part, page, PAGES[name] === rules ? query : decodeURIComponent(query));
-      if (did === "missing") {
-        $$("#modes [aria-current]").forEach((a) => a.removeAttribute("aria-current"));
-        message("Not found", "This project has no page at that address.");
-      }
+      shell(name);
+      const did = await PAGES[name](name, part, page, query, sub);
+      if (mine !== turn) return;
+      if (did === "missing") await message(page, "Not found", "This project has no page at that address.", [[`#/p/${id}`, "Open the project"], ["#/", "Projects"]]);
       stay = did === "stay";
+    } else if (area === "p" && id) {
+      if (!P.list.some((p) => p.id === id)) await projects();
+      await open(id);
+      if (mine !== turn) return;
+      shell(name);
+      await message(page, "Not found", "This project has no page at that address.", [[`#/p/${id}`, "Open the project"], ["#/", "Projects"]]);
     } else {
       shell(null);
-      message("Not found", "There is no page at that address.");
+      await message(page, "Not found", "There is no page at that address.");
     }
   } catch (e) {
-    if (mine !== turn) return;
+    if (mine !== turn || e instanceof Stale) return;
     if (!P.book) shell(null);
-    message("This page could not be opened", location.protocol === "file:" ? "Open it through the program: run uv run python -m unwritten.server in its folder." : e.message);
+    await message(page, "This page could not be opened", location.protocol === "file:" ? "Open it through the program: run uv run python -m unwritten.server in its folder." : e.message);
+  } finally {
+    if (mine === turn) main.removeAttribute("aria-busy");
   }
-  document.title = [page.title || $("h1")?.textContent, area === "p" && P.book?.title, "Unwritten"].filter((x, i, a) => x && a.indexOf(x) === i).join(" | ");
-  if (!stay) scrollTo(0, 0);
+  const title = page.title || $("h1", main)?.textContent;
+  document.title = [title, area === "p" && P.book?.title, "Unwritten"].filter((x, i, a) => x && a.indexOf(x) === i).join(" | ");
+  if (!stay) {
+    scrollTo(0, 0);
+    // The first page keeps the browser's own starting point. After that, a new page starts at its title.
+    if (visited && !main.contains(document.activeElement)) $("h1", main)?.focus({ preventScroll: true });
+    if (visited) say(title || "");
+  }
+  visited = true;
 }
 
-/* Search: rules by their wording, decisions by their reference. */
-const box = $("#q");
-const hits = $("#hits");
-let found = [];
-let on = -1;
-function close() {
-  hits.hidden = true;
-  box.setAttribute("aria-expanded", false);
-  box.removeAttribute("aria-activedescendant");
-  on = -1;
-}
-function look() {
-  const typed = box.value.trim();
-  const q = typed.toLowerCase();
-  if (!q || !P.book) return close();
-  const words = q.split(/\s+/);
-  const B = P.book;
-  found = [
-    ...B.rules.map((r, i) => ({ text: r.text, kind: `Rule ${i + 1}`, go: () => (location.hash = at("rule", i + 1)) })).filter((x) => words.every((w) => x.text.toLowerCase().includes(w))).slice(0, 6),
-    ...B.cases.map((c, i) => [c, i]).filter(([c]) => c[0].toLowerCase().includes(q)).slice(0, 8).map(([c, i]) => ({ text: c[0], kind: c[1], go: () => openCase(i) })),
-    { text: `Search decisions for “${typed}”`, kind: num(B.cases.length), go: () => (location.hash = `${at("decisions")}?${new URLSearchParams({ words: typed })}`) },
-  ];
-  on = 0;
-  paint();
-}
-function paint() {
-  hits.hidden = false;
-  box.setAttribute("aria-expanded", true);
-  box.setAttribute("aria-activedescendant", `hit${on}`);
-  hits.innerHTML = found.map((x, i) => `<li id="hit${i}" role="option" aria-selected="${i === on}" data-i="${i}">${esc(x.text)}<span>${esc(x.kind)}</span></li>`).join("");
-}
-box.oninput = look;
-box.onfocus = look;
-box.onblur = () => setTimeout(close, 150);
-box.onkeydown = (e) => {
-  if (e.key === "Escape") return close();
-  if (hits.hidden) return;
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-    e.preventDefault();
-    on = (on + (e.key === "ArrowDown" ? 1 : found.length - 1)) % found.length;
-    paint();
-  }
-  if (e.key === "Enter") pickHit(on);
-};
-hits.onmousedown = (e) => {
-  e.preventDefault();
-  const li = e.target.closest("li");
-  if (li) pickHit(+li.dataset.i);
-};
-function pickHit(i) {
-  const x = found[i];
-  box.value = "";
-  close();
-  box.blur();
-  x?.go();
-}
-addEventListener("keydown", (e) => {
-  if (e.key === "/" && !e.target.closest("input, textarea, select, dialog") && !$("#find").hidden) {
-    e.preventDefault();
-    box.focus();
-  }
-});
-
-$("#pick").onchange = (e) => (location.hash = `#/p/${e.target.value}`);
-$("#menu").onclick = () => $("#menu").setAttribute("aria-expanded", $("#modes").classList.toggle("open"));
-$("#modes").onclick = (e) => e.target.closest("a") && shut();
-let wait;
-addEventListener("resize", () => {
-  clearTimeout(wait);
-  wait = setTimeout(() => page.redo?.(), 180);
-});
+addEventListener("resize", once(() => current.redo?.()));
 $(".skip").onclick = (e) => {
   e.preventDefault();
   main.focus();
   main.scrollIntoView();
 };
-// Counts and names in the frame change when a rule is reviewed or the project renamed.
+// Counts and names in the frame change when a rule is reviewed, a change is saved or the project renamed.
 addEventListener("reviewed", () => {
-  if (!P.book) return;
-  const [, , , name = ""] = location.hash.split("?")[0].split("/");
-  shell(PARENT[name] ?? name);
+  const [, area, , name = ""] = location.hash.split("?")[0].split("/");
+  if (P.book && area === "p" && name in SECTION) shell(name);
 });
 addEventListener("hashchange", route);
-document.fonts.load("800 100px Archivo").catch(() => {}).then(route);
+resume();
+// Text is measured and drawn once its typeface is there, so nothing moves when it arrives.
+Promise.all(["400 14px", "600 14px"].map((f) => document.fonts.load(`${f} "Source Sans 3"`))).catch(() => {}).then(route);

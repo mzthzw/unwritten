@@ -84,9 +84,10 @@ def summary(pid):
     b, a = book(pid), about(pid)
     marks = reviews(pid)
     status = [r["law"]["status"] for r in b["rules"]]
+    dates = sorted(c[1] for c in b["cases"] if c[1]) or [b["seal"]["from"], b["seal"]["to"]]
     return {
         "id": pid, "title": a.get("title") or b["title"], "sample": pid == SAMPLE, "created": a.get("created", ""),
-        "cases": len(b["cases"]), "from": b["seal"]["from"], "to": b["seal"]["to"], "rules": len(b["rules"]),
+        "cases": len(b["cases"]), "from": dates[0], "to": dates[-1], "rules": len(b["rules"]),
         "outside": sum(s in ("silent", "against") for s in status) if any(s != "unchecked" for s in status) else None,
         "open": sum(not marks.get(key(r), {}).get("decision") for r in b["rules"]), "right": b["exam"]["rules"]["right"],
     }  # fmt: skip
