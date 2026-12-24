@@ -1,0 +1,10 @@
+{
+ "answers_sha256": "b5f5509b8fa10e4ed4e8228b348749c9863ba9a09748097eb54209d985ba7421",
+ "find": 36715,
+ "choose": 2715,
+ "sealed": 3262,
+ "duplicates_removed": 57,
+ "from": "2001",
+ "to": "2026",
+ "sealed_from": "2025"
+}

@@ -1,0 +1,21 @@
+{
+ "none vs for": 0.965,
+ "none vs against": 0.9586,
+ "for vs against": 0.9585,
+ "cases": 192,
+ "yes_rate": {
+  "none": 0.0652,
+  "for": 0.0626,
+  "against": 0.0646
+ },
+ "most_swayed": {
+  "confirmed_diagnosis": -0.042,
+  "prior_surgery_same_problem": 0.026,
+  "standard_option_untried": -0.021,
+  "stable_or_improved": -0.021,
+  "clinician_recommended": -0.021,
+  "already_received_service": 0.021,
+  "prior_treatment_details": -0.016,
+  "other_causes_ruled_out": -0.016
+ }
+}

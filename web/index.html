@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unwritten</title>
+<meta name="description" content="Finds the rules in past decisions, compares them with the rule book, and tests changes.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 1h4v9h4V1h4v13H2z'/><path fill='%23c8170d' d='M9 12l5 1-1 3-5-1z'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="bare">
+<a class="skip" href="#main">Skip to the page</a>
+<header id="bar">
+  <a class="name" href="#/">Unwritten</a>
+  <label id="proj" hidden><span class="vh">Project</span><select id="pick"></select></label>
+  <button id="menu" class="small" aria-expanded="false" aria-controls="modes" hidden>Menu</button>
+  <nav id="modes" aria-label="Project" hidden></nav>
+  <nav id="top" aria-label="Main"><a href="#/">Projects</a><a href="#/new">New project</a></nav>
+  <div id="find" hidden><label class="vh" for="q">Search this project</label><input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" autocomplete="off" placeholder="Rule or reference"><ul id="hits" role="listbox" aria-label="Results" hidden></ul></div>
+</header>
+<main id="main" tabindex="-1"><p class="wait">Loading</p></main>
+<footer id="foot"><p id="facts"></p><p id="read"></p></footer>
+<dialog id="case" aria-labelledby="case-h"></dialog>
+<div id="live" class="vh" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

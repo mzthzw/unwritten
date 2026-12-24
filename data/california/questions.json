@@ -1,0 +1,272 @@
+[
+ {
+  "id": "prior_treatment_failed",
+  "q": "Had the patient already tried at least one other treatment for this condition that failed?",
+  "label": "another treatment had already failed",
+  "seen": 37
+ },
+ {
+  "id": "multiple_treatments_failed",
+  "q": "Had two or more different treatments for this condition already failed or not been tolerated?",
+  "label": "two or more treatments had failed",
+  "seen": 13
+ },
+ {
+  "id": "alternative_not_tolerated",
+  "q": "Does the patient have a documented intolerance or contraindication to a usual alternative?",
+  "label": "a usual alternative was ruled out medically",
+  "seen": 24
+ },
+ {
+  "id": "standard_option_untried",
+  "q": "Is there a standard or cheaper option that the records do not show was tried?",
+  "label": "a standard option had not been tried",
+  "seen": 10,
+  "reading": true
+ },
+ {
+  "id": "lower_level_care_tried",
+  "q": "Had a less intensive level of care already been tried without lasting success?",
+  "label": "less intensive care had not worked",
+  "seen": 13
+ },
+ {
+  "id": "prior_treatment_details",
+  "q": "Do the records give names, doses, dates or durations of earlier treatments?",
+  "label": "earlier treatments were recorded in detail",
+  "seen": 6
+ },
+ {
+  "id": "same_treatment_before",
+  "q": "Had the patient received this same treatment or service before?",
+  "label": "the patient had this treatment before",
+  "seen": 5
+ },
+ {
+  "id": "prior_benefit_documented",
+  "q": "Do the records show improvement from earlier use of this same treatment?",
+  "label": "the same treatment had helped before",
+  "seen": 29
+ },
+ {
+  "id": "same_treatment_no_lasting_relief",
+  "q": "Had this same treatment previously failed to give lasting relief?",
+  "label": "the same treatment had not lasted",
+  "seen": 4
+ },
+ {
+  "id": "currently_receiving",
+  "q": "Was the patient already receiving the requested treatment when the request was made?",
+  "label": "the requested treatment was already under way",
+  "seen": 5
+ },
+ {
+  "id": "prior_surgery_same_problem",
+  "q": "Had the patient already had surgery or another procedure for the same problem?",
+  "label": "the patient had a prior procedure",
+  "seen": 6
+ },
+ {
+  "id": "relapse_after_treatment",
+  "q": "Had the condition returned or relapsed after earlier treatment?",
+  "label": "the condition came back after treatment",
+  "seen": 6
+ },
+ {
+  "id": "recent_therapy_change",
+  "q": "Had another therapy been started or changed too recently for its effect to be measured?",
+  "label": "another therapy had only just changed",
+  "seen": 1
+ },
+ {
+  "id": "symptoms_despite_treatment",
+  "q": "Were symptoms still active despite current treatment at the time of the request?",
+  "label": "symptoms continued despite current treatment",
+  "seen": 15
+ },
+ {
+  "id": "recent_worsening",
+  "q": "Had the condition worsened shortly before the request?",
+  "label": "the condition had recently worsened",
+  "seen": 14
+ },
+ {
+  "id": "stable_or_improved",
+  "q": "Was the patient already stable or substantially improved before the requested service or period?",
+  "label": "the patient was already stable or improved",
+  "seen": 8
+ },
+ {
+  "id": "long_duration",
+  "q": "Do the records state that the condition has lasted six months or longer?",
+  "label": "the condition had lasted six months or longer",
+  "seen": 3
+ },
+ {
+  "id": "functional_limitation",
+  "q": "Do the records describe a specific limit on daily activities, work, school or self-care?",
+  "label": "daily functioning was clearly limited",
+  "seen": 20
+ },
+ {
+  "id": "self_harm_or_danger",
+  "q": "Do the records describe recent suicidal thoughts, self-harm, overdose or aggression?",
+  "label": "there was a recent safety risk",
+  "seen": 17
+ },
+ {
+  "id": "recent_hospital_or_emergency",
+  "q": "Had the patient recently been hospitalized or needed emergency care for this condition?",
+  "label": "the patient recently needed hospital care",
+  "seen": 9
+ },
+ {
+  "id": "physical_complication",
+  "q": "Had the condition already caused a documented medical complication?",
+  "label": "the condition had caused a complication",
+  "seen": 5
+ },
+ {
+  "id": "objective_abnormality",
+  "q": "Does a test, scan or exam show an abnormality related to the request?",
+  "label": "testing showed a related abnormality",
+  "seen": 28
+ },
+ {
+  "id": "severe_measurement",
+  "q": "Is there a recorded score or measurement in the severe range?",
+  "label": "a measurement was in the severe range",
+  "seen": 14
+ },
+ {
+  "id": "numeric_threshold_met",
+  "q": "Does a recorded value meet a numeric cutoff stated for the requested service?",
+  "label": "a stated numeric cutoff was met",
+  "seen": 7,
+  "reading": true
+ },
+ {
+  "id": "normal_or_mild_result",
+  "q": "Did a relevant test or exam show a normal or only mild result?",
+  "label": "a relevant test was normal or mild",
+  "seen": 2,
+  "reading": true
+ },
+ {
+  "id": "confirmed_diagnosis",
+  "q": "Is the specific diagnosis or subtype the requested service targets recorded as confirmed?",
+  "label": "the target diagnosis was confirmed",
+  "seen": 12
+ },
+ {
+  "id": "other_causes_ruled_out",
+  "q": "Do the records show that other possible causes were ruled out?",
+  "label": "other causes had been ruled out",
+  "seen": 3,
+  "reading": true
+ },
+ {
+  "id": "alternative_explanation",
+  "q": "Do the records contain a finding that points to a different cause or diagnosis?",
+  "label": "a finding pointed to another cause",
+  "seen": 3,
+  "reading": true
+ },
+ {
+  "id": "earlier_test_same_question",
+  "q": "Had an earlier test already been done for the same clinical question?",
+  "label": "an earlier test addressed the same question",
+  "seen": 3
+ },
+ {
+  "id": "recent_exam",
+  "q": "Do the records include a recent exam by a treating clinician?",
+  "label": "a clinician had recently examined the patient",
+  "seen": 4
+ },
+ {
+  "id": "records_missing",
+  "q": "Is a key record, test result or detail noted as missing or inconsistent?",
+  "label": "key records were missing or inconsistent",
+  "seen": 5,
+  "reading": true
+ },
+ {
+  "id": "related_comorbidity",
+  "q": "Does the patient have another documented condition that affects the problem being treated?",
+  "label": "another health condition was involved",
+  "seen": 14
+ },
+ {
+  "id": "personal_or_family_risk",
+  "q": "Does the patient have a documented personal or family history that raises their risk?",
+  "label": "personal or family history raised the risk",
+  "seen": 9
+ },
+ {
+  "id": "complicates_requested_treatment",
+  "q": "Does the patient have a documented condition or anatomical feature that complicates the requested treatment?",
+  "label": "a patient feature complicated the requested treatment",
+  "seen": 10
+ },
+ {
+  "id": "participation_barrier",
+  "q": "Do the records note a barrier to taking part in treatment, such as missed care or poor engagement?",
+  "label": "the patient faced barriers to taking part",
+  "seen": 4
+ },
+ {
+  "id": "patient_is_minor",
+  "q": "Is the patient under 18?",
+  "label": "the patient was under 18",
+  "seen": 7
+ },
+ {
+  "id": "clinician_recommended",
+  "q": "Do the records show that a treating clinician specifically recommended or ordered the service?",
+  "label": "a treating clinician recommended the service",
+  "seen": 14
+ },
+ {
+  "id": "patient_specific_reason",
+  "q": "Did the treating clinician record a patient-specific reason for choosing this option over alternatives?",
+  "label": "the clinician gave a patient-specific reason",
+  "seen": 16
+ },
+ {
+  "id": "already_received_service",
+  "q": "Had the service already been received or paid for before the review?",
+  "label": "the service had already been received",
+  "seen": 32
+ },
+ {
+  "id": "outside_label",
+  "q": "Is the requested use outside the labeled diagnosis, age group or population?",
+  "label": "the requested use was off-label",
+  "seen": 9
+ },
+ {
+  "id": "exceeds_usual_amount",
+  "q": "Is the requested dose, frequency, quantity or duration above the usual or labeled amount?",
+  "label": "the request exceeded the usual amount",
+  "seen": 10
+ },
+ {
+  "id": "bundled_request",
+  "q": "Does the request combine more than one procedure, product or service?",
+  "label": "several services were requested together",
+  "seen": 8
+ },
+ {
+  "id": "enhanced_or_newer_version",
+  "q": "Is the requested item a newer, enhanced or costlier version of a standard option?",
+  "label": "a newer or enhanced version was requested",
+  "seen": 8
+ },
+ {
+  "id": "increase_over_current",
+  "q": "Does the request increase the amount or intensity of care the patient currently receives?",
+  "label": "an increase in current care was requested",
+  "seen": 3
+ }
+]

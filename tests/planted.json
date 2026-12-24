@@ -1,0 +1,55 @@
+[
+ {
+  "name": "Small claims are paid with no receipt",
+  "policy": "against",
+  "facts": [
+   "Receipt=No",
+   "Amount=low"
+  ],
+  "win": true
+ },
+ {
+  "name": "Claims over 60 days old are refused",
+  "policy": "against",
+  "facts": [
+   "Days since spend=high"
+  ],
+  "win": false
+ },
+ {
+  "name": "Late-night taxis are paid",
+  "policy": "silent",
+  "facts": [
+   "Category=Taxi",
+   "text:late at night"
+  ],
+  "win": true
+ },
+ {
+  "name": "Warehouse training is refused",
+  "policy": "against",
+  "facts": [
+   "Department=Warehouse",
+   "Category=Training"
+  ],
+  "win": false
+ },
+ {
+  "name": "Naming the customer gets a client meal paid",
+  "policy": "silent",
+  "facts": [
+   "Category=Client meal",
+   "text:customer named"
+  ],
+  "win": true
+ },
+ {
+  "name": "Home office equipment without approval is refused",
+  "policy": "written",
+  "facts": [
+   "Category=Home office",
+   "Approved before=No"
+  ],
+  "win": false
+ }
+]
