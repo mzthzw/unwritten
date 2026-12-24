@@ -126,6 +126,6 @@ dialog > header { display: flex; position: sticky; top: 0; background: #fff; bor
 @page { margin: 16mm; }
 /* A long column name ends in dots rather than being cut through a letter. */
 .tall thead th button { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 820px) { .tracks tbody tr > :not(.strip) { position: relative; z-index: 3; background: inherit; } .tracks tbody tr { background: #fff; } .tracks tbody tr.on { background: var(--pick); } .over .held { display: none; } .need { table-layout: fixed; } .need td { overflow-wrap: anywhere; } .need :is(th, td):nth-child(2) { width: 24%; } }
+@media (max-width: 820px) { .tracks tbody tr > :not(.strip) { position: relative; z-index: 3; background: inherit; } .tracks tbody tr { background: #fff; } .tracks tbody tr.on { background: var(--pick); } #reader { scroll-margin-top: 84px; } .over .held { display: none; } .need { table-layout: fixed; } .need td { overflow-wrap: anywhere; } .need :is(th, td):nth-child(2) { width: 24%; } }
 .skip:focus { outline: 2px solid var(--ink); }
 @media print { #bar, #foot, .skip, .pane > header { display: none !important; } body, main, .pane, .fill { display: block; height: auto; overflow: visible; } .paper { padding: 0; max-width: none; } }
