@@ -37,7 +37,7 @@ def start(work, jid=None, project=False):
     def go():
         try:
             job.update(result=work(log), stage="done", at=1)
-        except Bad as e:
+        except (Bad, llm.SignedOut) as e:
             job.update(stage="failed", error=str(e))
         except Exception as e:
             traceback.print_exc()
@@ -109,7 +109,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 if m := re.fullmatch(pattern, url.path):
                     return self.give(act(*m.groups(), *args, **({"name": query.get("name", "")} if args else {})))
             self.give({"error": "Not found."}, 404)
-        except Bad as e:
+        except (Bad, llm.SignedOut) as e:
             self.give({"error": str(e)}, 400)
         except Exception as e:
             traceback.print_exc()
@@ -273,8 +273,12 @@ class Server(http.server.ThreadingHTTPServer):
 def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8737
     P.RUNS.mkdir(exist_ok=True)
+    try:
+        server = Server(("127.0.0.1", port), Handler)
+    except OSError:
+        sys.exit(f"Port {port} is in use. Choose another: python -m unwritten.server {port + 1}")
     print(f"Unwritten is running at http://localhost:{port}", flush=True)
-    Server(("127.0.0.1", port), Handler).serve_forever()
+    server.serve_forever()
 
 
 if __name__ == "__main__":

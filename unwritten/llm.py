@@ -16,6 +16,13 @@ API = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-6", "opus": "clau
 _client = None
 
 
+class SignedOut(RuntimeError):
+    """There is a way to reach a model, but nobody is signed in to it."""
+
+    def __init__(self):
+        super().__init__("The language model is not signed in. Open Claude Code and type /login, or set up the API, then try again.")
+
+
 def client():
     """The official library finds a key or a saved sign-in by itself; None means there is neither."""
     global _client
@@ -76,6 +83,8 @@ def _cli(system, prompt, model):
     d = json.loads(p.stdout)
     d = d if isinstance(d, dict) else d[-1]
     if d.get("is_error"):
+        if "/login" in str(d.get("result")):
+            raise SignedOut
         raise RuntimeError(str(d.get("result"))[:300])
     return d["result"], d
 
@@ -94,7 +103,11 @@ def call(system, prompt, model="haiku", tries=3):
                 json.dumps({"value": value, "model": list(d.get("modelUsage", {})), "usage": d.get("usage"), "cost": d.get("total_cost_usd")})
             )
             return value
+        except SignedOut:
+            raise
         except Exception as e:
+            if type(e).__name__ == "AuthenticationError":
+                raise SignedOut from e
             err = f"{type(e).__name__}: {str(e)[:200]}"
     raise RuntimeError(err)
 
@@ -105,6 +118,8 @@ def many(jobs, workers=8, tick=None):
     def one(j):
         try:
             r = call(*j)
+        except SignedOut:
+            raise
         except Exception as e:
             r = {"error": str(e)}
         if tick:

@@ -65,6 +65,20 @@ def plan(when, unless=(), result="yes", new=()):
     }
 
 
+class SignIn(unittest.TestCase):
+    def test_signed_out_is_said_once_and_plainly(self):
+        n = []
+
+        def out(*a):
+            n.append(1)
+            raise llm.SignedOut
+
+        with mock.patch.object(llm, "ready", lambda: "cli"), mock.patch.object(llm, "_cli", out), self.assertRaises(llm.SignedOut) as e:
+            llm.call("signed out", "a question nobody has asked before", "haiku")
+        self.assertEqual(len(n), 1)
+        self.assertIn("not signed in", str(e.exception))
+
+
 class Changes(unittest.TestCase):
     def setUp(self):
         self.book, self.cases = P.book(PID), P.cases(PID)
