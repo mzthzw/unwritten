@@ -10,11 +10,13 @@ The supplied project is California's published Independent Medical Reviews, 2001
 
 Python 3.11 or later and [uv](https://docs.astral.sh/uv/).
 
-```
-uv run python -m unwritten.server
+```bash
+git clone https://github.com/mzthzw/unwritten.git
+cd unwritten
+uv run python -m unwritten.server     # http://localhost:8737
 ```
 
-Open http://localhost:8737. The supplied project works without a language model. New projects made without one use the columns only.
+The supplied project works without a language model. New projects made without one use the columns only.
 
 To test policy changes, read written cases or word new rules, sign in first. A signed-in Claude Code is used if there is one. Otherwise:
 
@@ -32,7 +34,11 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 - **Check a case, check a file.** The usual result for a new case, or for a whole file, with the rules each line breaks.
 - **Reviews, log, report.** Keep, adopt or stop each rule, with an owner and a note.
 
-![A policy change applied to past rulings](docs/change.png)
+![A drafted clause for a policy change, the cases where a second reader disagreed, and the parts of the rule book it conflicts with](docs/change.png)
+
+| Similar cases, opposite results | How often the rules were right |
+|---|---|
+| ![Two near-identical rulings side by side with the differing words underlined in red](docs/pairs.png) | ![76% of held-back rulings called correctly, with the wrong ones marked in red](docs/accuracy.png) |
 
 New projects need a CSV with one decision per line: a result, a date and what was known. At least 300 lines.
 
